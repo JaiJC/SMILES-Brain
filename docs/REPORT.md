@@ -18,6 +18,7 @@ Every number below is traced to a file under `docs/results/` or reproduced by th
 | 3b | Nor does any drug's profile predict its own map better than other drugs' profiles, in an exact test with a p-floor of 2.5e-5: smallest p = 0.089 across 8 model/subset combinations | **Established (negative, well powered)** (new, section 3.4) |
 | 4 | Occupancy + learned shared receptor gains does not rescue it: 0 of 6 beat the null; pre-registered criterion not met | Established (negative); rules out strong effects only |
 | 5 | Zero-shot brain-map correlation: 1 of 8 drugs survives multiple-testing correction (risperidone) | **Not supported** |
+| 5b | No prior paper (Dukart 2018, Hansen 2022, Luppi 2023) builds a map as an affinity-weighted sum; all fit receptor weights to the data | **Established** (new, section 3.9) — the failed method is ours, not theirs |
 | 6 | More validation maps are not readily available on NeuroVault (psilocybin 0, MDMA 0, benzodiazepines 0 matching collections) | Established for NeuroVault text search only |
 
 **What can be claimed:** "a reproducible, pre-registered harness showing that receptor density
@@ -188,6 +189,33 @@ meta-analyses, not resting drug-vs-placebo maps. This is a keyword search of col
 it bounds what is *easily* findable, not what exists. Maps for more drugs would more likely
 come from asking authors (Luppi 2023 and others) than from NeuroVault.
 
+### 3.9 What the prior work actually did (`docs/PRIOR_WORK.md`)
+Checked 2026-12-22 by reading all three Methods sections in full. **No prior paper builds a
+brain map as an affinity-weighted sum of receptor density maps.** Dukart et al. 2018 use
+pairwise correlations and a multiple linear regression whose weights are fitted to the data;
+Hansen et al. 2022 use dominance analysis and PLS, and the word "affinity" does not appear in
+the paper; Luppi et al. 2023 use PLS and dominance analysis, with affinity mentioned only in
+discussion. Dukart's one affinity analysis is different in kind: they correlate each drug's
+*profile of density-to-CBF correlation strengths* against log Ki, for three drugs.
+
+Three corrections follow, and they are not cosmetic:
+
+1. **This repository previously called Tier A "the published method". It is not**, and that
+   claim has been removed from the code and docs. Tier A failing was never by itself evidence
+   of a pipeline bug.
+2. **The negative result does not refute prior work.** Nobody published the thing that failed.
+   The honest claim is that affinity-as-weight is an assumption the framing invites, that
+   nobody had tested, and that does not hold on these data.
+3. **Our ceiling analysis is the closest thing to their method, and it works** (3.2, 3.3). So
+   this project is consistent with the prior literature, not in conflict with it.
+
+Two differences also turned up that matter more than assumed. Dukart worked in **41 Brodmann
+areas including subcortical nuclei** on a 13-receptor **3-point ordinal** scale, where this
+project uses cortex-only Schaefer-100 and a 19-receptor continuous PET atlas — and their
+strongest result is dopamine-antagonist CBF against striatal DAT, in regions this project
+excludes. And they included **baseline CBF** as a predictor, significant for nearly every drug
+even after controlling for receptor density; this project has never modelled it.
+
 ## 4. Inverse design and generation
 
 - A defect was fixed here: the original design score compared raw pChEMBL values (4-10) with
@@ -229,6 +257,12 @@ why, and 7 says what would be needed.
 - **The ceiling is not uniform.** Midazolam's ceiling is essentially one gradient (PC1 share
   0.98) and methylphenidate's does not beat a rotated atlas (p = 0.428), so 3.3's conclusion
   holds for most drugs but not all.
+- **Cortex only is a sharper limitation than stated.** Dukart et al., the source of seven of
+  the eight maps, worked in 41 regions including the striatum, and their strongest finding is
+  there. Excluding subcortex may remove the signal rather than merely reduce coverage.
+- **Baseline CBF is an unmodelled predictor.** It was significant for nearly every drug in
+  Dukart et al. after controlling for receptor density. It is absent from every analysis here,
+  as a predictor and as a possible confound of the ceiling in 3.2 and 3.3.
 - **The cross-drug test (3.4) is exploratory**, designed after the pre-registered work and run
   once. Eight model/subset combinations are reported without multiplicity correction, so its
   smallest p (0.089) should be read as weaker than it looks, not stronger.
@@ -258,7 +292,10 @@ why, and 7 says what would be needed.
    gave a diagonal 0.13 above its off-diagonal at p = 0.089 (3.4). At n = 8 that is noise-shaped;
    at n = 20 it would be decisive either way. Register it as the primary hypothesis before
    looking at any new map.
-4. **Test whether a learned model can beat kNN at all:** run the D-MPNN on GPU against the kNN
+4. **Run the two experiments reading the prior work suggested** (3.9), both cheap on existing
+   data: reproduce Dukart's actual affinity test (per-receptor |r| profile against log Ki), and
+   add baseline CBF as a predictor and as a ceiling confound. The second could change 3.2-3.3.
+5. **Test whether a learned model can beat kNN at all:** run the D-MPNN on GPU against the kNN
    baseline, and pre-register a confirmatory test on a time split or newly deposited ChEMBL
    data, restricted to molecules with nearest-training Tanimoto below 0.5 where the two differ.
 

@@ -12,10 +12,11 @@ We also check whether the correlation's **sign** matches the pharmacology (`expe
 
 Two levels of claim, in order of difficulty:
 
-1. **Measured-affinity reproduction (sanity).** Use lab-measured affinities (PDSP) for a known
-   drug, project, correlate with its observed map. This should work — it's the published
-   method. If it doesn't, something is wrong with alignment or the atlas before you blame the
-   affinity model.
+1. **Measured-affinity reproduction.** Use lab-measured affinities (PDSP) for a known drug,
+   project, correlate with its observed map. This isolates the affinity-to-map step from the
+   structure-to-affinity model. It is **not** a published method (docs/PRIOR_WORK.md): prior
+   work fits receptor weights to the data rather than taking them from affinity, so a weak
+   result here is a result about affinity-as-weight, not necessarily a pipeline bug.
 2. **Zero-shot prediction (the claim).** Use the Stage-1 model's affinity *predicted from
    SMILES*, holding out that drug's chemotype from training. Correlate with the observed map.
 
@@ -120,8 +121,9 @@ But the evidence base is thin in ways to state whenever results are quoted:
 
 ## Atlas bug found by the Tier A audit (2026-10-20)
 
-Tier A is the published method, so when it barely worked the first suspect was our own
-pipeline, not the biology. It was the atlas.
+When Tier A barely worked the first suspect was our own pipeline, not the biology. It was the
+atlas. (The reasoning at the time was that Tier A reproduced a published method. It does not —
+see docs/PRIOR_WORK.md — but the audit still found a real bug, described below.)
 
 `fetch_atlas.py` used to average **every** upstream file whose leading token matched a
 receptor key, with equal weight. Hansen et al.'s own `code/make_receptor_matrix.py` instead
@@ -245,7 +247,7 @@ Things that make the null less damning than it looks, none of which is tested ye
 - Tier A for LSD rests on only 4 measured receptors, and its significant correlation has the
   *wrong* sign for a 5-HT2A agonist.
 - The projection is magnitude-only; for antagonists (risperidone, haloperidol, methylphenidate
-  as a reuptake inhibitor) the published approach relies on sign. Supplying directions is a fair
+  as a reuptake inhibitor) sign plausibly matters. Supplying directions is a fair
   next experiment, but they must come from pharmacology written down *before* looking at these
   results; picking directions to improve r would be fitting to five data points.
 - Only the cortex (100 parcels) is tested; the largest CBF effects of several of these drugs are

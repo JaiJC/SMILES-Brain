@@ -4,7 +4,7 @@ For each drug we project its affinity profile through the atlas, correlate the p
 with the observed map, and spin-test the correlation. Two profile sources are supported:
 
   - "predicted": affinity from the Stage-1 model, from SMILES (the zero-shot claim).
-  - "measured":  affinity from a PDSP/literature CSV (reproduces the classic measured-affinity
+  - "measured":  affinity from a PDSP/literature CSV (the measured-affinity
                  projection -- a sanity check the pipeline should pass before zero-shot is
                  trustworthy).
 

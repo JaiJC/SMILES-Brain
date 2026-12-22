@@ -2,8 +2,10 @@
 
 Tier A -- *measured-affinity reproduction* (sanity). The drug's affinity profile is taken from
 lab measurements (ChEMBL + PDSP rows in the label table), projected through the atlas and
-correlated with the observed map. This is the published method; if it fails, suspect atlas /
-alignment before blaming the affinity model.
+correlated with the observed map. It isolates the affinity-to-map step from the
+structure-to-affinity model, so a failure here cannot be blamed on the affinity model.
+It is NOT a published method: no prior paper builds a map as an affinity-weighted sum of
+density maps (see docs/PRIOR_WORK.md), so a weak Tier A is not by itself evidence of a bug.
 
 Tiers A-dir / B-dir -- the same two affinity sources, but projected through **only** the
 receptors whose functional direction is recorded in the catalog, with that sign applied
