@@ -42,3 +42,5 @@ generalisation numbers you can defend in an interview.
 - [ ] More/better observed maps (more drugs, second lab, PET occupancy) before any new brain-map claim.
 - [x] Label audit and design-screen demo committed (`docs/results/label_audit.md`, `design_screen_demo.md`).
 - [ ] GPU smoke test and production D-MPNN (needs a CUDA node; compare against the kNN baseline).
+- [x] Cross-drug specificity test (exact permutation, p-floor 2.5e-5): not specific, smallest p 0.089.
+- [x] Ceiling confound checks (PC1, residual, rotated atlas): the ceiling is receptor-specific for 7/8 drugs.

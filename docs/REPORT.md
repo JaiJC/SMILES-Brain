@@ -1,11 +1,11 @@
 # SMILES-Brain: final report
 
-**Bottom line.** A molecule's receptor-binding profile can be predicted from structure on
-held-out scaffolds, well above a molecule-blind baseline, **but no better than simply copying the
-profile of its nearest training analogues**. Turning a profile into a whole-brain map that
-matches measured drug effects is **not supported** by the available data, in two independent
-pre-planned tests. Every number below is traced to a file under `docs/results/` or reproduced
-by the command shown.
+**Bottom line.** Receptor density maps carry real, anatomically specific information about
+drug-induced CBF maps — they beat a rotated-atlas control for 7 of 8 drugs and survive removing
+their dominant gradient. But **no transform of binding affinity tested here can find the
+weights that exploit it.** A well-powered cross-drug test, able to reach p = 2.5e-5, finds no
+drug whose own affinity profile predicts its own map better than other drugs' profiles do.
+Every number below is traced to a file under `docs/results/` or reproduced by the command shown.
 
 ## Summary of findings
 
@@ -13,7 +13,9 @@ by the command shown.
 |---|---|---|
 | 1 | Structure -> 19-receptor profile, scaffold held out: within-molecule rho +0.52 vs +0.15 for a receptor-mean baseline (difference +0.36, CI [+0.23, +0.49]), **but +0.49 for a nearest-analogue (kNN) baseline (difference +0.03, CI [-0.02, +0.08])** | Supported against a molecule-blind baseline only; **no advantage over kNN** (exploratory) |
 | 2 | A weighted sum of the 19 receptor density maps reproduces the 8 drug CBF maps (cross-validated r median 0.67, 7/8 spin-significant) | Supported |
+| 2b | That ceiling is **not** an artefact of one spatial gradient or of smoothness: PC1 alone gives median r 0.15, the ceiling survives removing PC1 (median 0.57), and 7/8 drugs beat a rotated atlas | **Supported** (new, section 3.3) |
 | 3 | Binding affinity is not the weight: 0 of 6 drugs beat a receptor-shuffle null | Established (negative) |
+| 3b | Nor does any drug's profile predict its own map better than other drugs' profiles, in an exact test with a p-floor of 2.5e-5: smallest p = 0.089 across 8 model/subset combinations | **Established (negative, well powered)** (new, section 3.4) |
 | 4 | Occupancy + learned shared receptor gains does not rescue it: 0 of 6 beat the null; pre-registered criterion not met | Established (negative); rules out strong effects only |
 | 5 | Zero-shot brain-map correlation: 1 of 8 drugs survives multiple-testing correction (risperidone) | **Not supported** |
 | 6 | More validation maps are not readily available on NeuroVault (psilocybin 0, MDMA 0, benzodiazepines 0 matching collections) | Established for NeuroVault text search only |
@@ -82,7 +84,61 @@ Fitting the 19 density maps to each observed map (ridge, scored on held-out regi
 cross-validated r of 0.46 to 0.81 (median 0.67), spin-significant for 7 of 8 drugs
 (methylphenidate is the exception, p = 0.106).
 
-### 3.3 Affinity is not the weight that does it
+### 3.3 That ceiling is about receptor anatomy, not one gradient or smoothness (`docs/results/specificity_report.md`)
+The ceiling is the project's main positive finding, so it needs defending against two mundane
+explanations: that the atlas's dominant gradient does all the work, and that any 19 smooth
+regressors would fit a smooth 100-region target. Three checks, all cross-validated across
+regions:
+
+| | median r over 8 drugs |
+|---|---:|
+| all 19 density maps (the ceiling) | **+0.668** |
+| first principal component alone | +0.152 |
+| all 19, with PC1 removed from both atlas and map | +0.569 |
+| same atlas rotated on the sphere (200 rotations) | +0.436 |
+
+The rotated atlas keeps every map's spatial autocorrelation and all between-receptor
+correlations and breaks only the alignment with the brain, so it isolates anatomy. **7 of 8
+drugs beat it at p < 0.05**, and the ceiling barely moves when the dominant gradient is removed.
+So the basis is carrying receptor-specific anatomical information, not smoothness.
+
+Two honest exceptions. **Midazolam** is the gradient: PC1 alone gives r = 0.650 of its 0.663
+ceiling, and removing PC1 drops it to 0.219. **Methylphenidate** does not beat rotation
+(p = 0.428) — the same drug that was the lone failure of the original ceiling spin test, so the
+two analyses agree. Caveat: cross-validating across spatially autocorrelated regions inflates
+all these r values, but it inflates the real and rotated atlas alike, so the comparison holds.
+
+### 3.4 Affinity is not the weight — now with a test that could have shown otherwise
+The receptor-shuffle null (below) is conservative: the density maps are collinear, so a
+shuffled assignment still builds a map from nearly the same basis, and it tests one drug at a
+time. The cross-drug test replaces it with a sharper question — does each drug's own profile
+predict its own map better than the other drugs' profiles? — resolved by permuting the
+profile-to-map assignment. With 8 drugs all 40,320 assignments are enumerated, so the p-value
+is exact and its floor is 2.5e-5. One test uses all drugs at once.
+
+| model | drugs | mean diagonal r | mean off-diagonal r | p (exact) | mean rank | identified |
+|---|---:|---:|---:|---:|---:|---:|
+| plain projection, measured affinity | 6 | -0.033 | +0.025 | 0.74 | 0.40 | 0/6 |
+| plain projection, zero-shot | 8 | -0.012 | -0.009 | 0.52 | 0.48 | 2/8 |
+| occupancy x learned gains, measured | 6 | +0.029 | +0.016 | 0.48 | 0.47 | 1/6 |
+| occupancy x learned gains, zero-shot | 8 | **+0.111** | -0.020 | **0.089** | 0.54 | 0/8 |
+
+Mean rank is 0.5 at chance and 1.0 if every drug's own profile is its best match; `identified`
+counts drugs picked correctly from the line-up, where 1 is expected by chance. Nothing reaches
+significance, and the rank statistic sits at chance throughout. Restricting to one drug per
+pharmacological class (so the three antipsychotics cannot mask each other) does not change it.
+
+The one direction worth naming: occupancy with learned gains on zero-shot profiles has a
+diagonal 0.13 above its off-diagonal at p = 0.089. That is the only non-null signal in the
+whole project, it is not significant, it comes from the model with the most fitted parameters,
+and it is one of eight combinations tested with no multiplicity correction. **It is a lead for
+a larger dataset, not a result.**
+
+As a correctness check, this analysis's diagonal reproduces the committed Tier A correlations
+exactly (`docs/results/validation_tiers.csv`), so it is measuring the same thing by a
+different route.
+
+### 3.5 Affinity is not the weight: the receptor-shuffle null
 Keeping each drug's measured affinity values and the real atlas, then shuffling which receptor
 holds which value: **0 of 6 testable drugs** beat their shuffles (true r vs shuffled mean |r|:
 methylphenidate +0.019 vs 0.200, ketamine +0.064 vs 0.149, risperidone -0.346 vs 0.248,
@@ -91,7 +147,7 @@ This uses lab affinity, so a better structure-to-affinity model cannot fix it. T
 maps also mostly do not resemble the drug's own target (midazolam's GABA-A ranks 16th of 19,
 LSD's 5-HT2A 18th), which points at CBF as an indirect readout.
 
-### 3.4 Second experiment: learned receptor gains (pre-registered, run, not supported)
+### 3.6 Second experiment: learned receptor gains (pre-registered, run, not supported)
 Hypothesis: affinity fails because binding saturates (potency is not occupancy) and receptors
 differ in how they move blood flow. `docs/PREREGISTRATION.md` (committed 2026-10-31 15:28 IST,
 before any map was downloaded or any model run; SHA-256 `c49d8461...`) fixed the test: one
@@ -109,7 +165,7 @@ but not a weak one.** Not tested: per-drug dose and pharmacokinetics, non-linear
 subcortex, non-CBF readouts, richer profiles for escitalopram and midazolam (1-2 measured
 receptors).
 
-### 3.5 Two-tier brain-map correlations (corrected atlas, 8 drugs, 1000 spin rotations)
+### 3.7 Two-tier brain-map correlations (corrected atlas, 8 drugs, 1000 spin rotations)
 From `docs/results/validation_tiers.csv` (`validation_report.md`):
 
 | tier | n drugs | median r | p<0.05 | BH p<0.05 | expected sign correct |
@@ -123,7 +179,7 @@ The one finding that survives correction (risperidone, Tier B r = -0.489, BH p =
 result among 24 drug-tier tests and is not corroborated by the shuffle diagnostic. An earlier
 five-drug table predates the atlas fix (which removed a spurious LSD result) and is superseded.
 
-### 3.6 Is more validation data available? (`docs/results/neurovault_scouting.md`)
+### 3.8 Is more validation data available? (`docs/results/neurovault_scouting.md`)
 All 18,062 NeuroVault collections were downloaded and matched on name and description text.
 Matching collections: psilocybin 0, MDMA 0, olanzapine 0, benzodiazepines 0, LSD 1 (the one
 used), ketamine 4, haloperidol 2, methylphenidate 1; the few hits are mostly task-fMRI or
@@ -140,7 +196,7 @@ come from asking authors (Luppi 2023 and others) than from NeuroVault.
   scale-invariant correlation between affinity vector and solved weights.
 - On a synthetic model the mutation search beats a random-mutation baseline at equal budget
   (a check that it optimises its objective, not biology). Not run on the real artifact.
-- Given 3.3-3.5, a design score that targets a **regional brain effect** is not validated.
+- Given 3.4-3.7, a design score that targets a **regional brain effect** is not validated.
   Designing toward a **receptor profile** is the use that 3.1 supports. All generated
   structures are labelled `UNVALIDATED HYPOTHESIS`; the plausibility filter removes only
   peroxides and sulfur without S=O/S=N.
@@ -170,11 +226,19 @@ why, and 7 says what would be needed.
 - **n = 8 drugs, seven from one paper** (one lab, one ASL protocol), all CBF; only 6 evaluable
   for measured-affinity tests. Strong claims in either direction need more drugs.
 - Cortex only (100 parcels); several of these drugs act subcortically.
+- **The ceiling is not uniform.** Midazolam's ceiling is essentially one gradient (PC1 share
+  0.98) and methylphenidate's does not beat a rotated atlas (p = 0.428), so 3.3's conclusion
+  holds for most drugs but not all.
+- **The cross-drug test (3.4) is exploratory**, designed after the pre-registered work and run
+  once. Eight model/subset combinations are reported without multiplicity correction, so its
+  smallest p (0.089) should be read as weaker than it looks, not stronger.
+- Cross-validating the ceiling across spatially autocorrelated regions inflates every r in 3.2
+  and 3.3; the real-versus-rotated comparison is unaffected, the absolute values are not.
 - Density is not exposure; affinity is not function; direction is supplied, never predicted.
 - Haloperidol's nearest remaining training analogue has Tanimoto 0.93 after scaffold removal.
 - The Dukart supplement ships `Zscore_` and `sZscore_` maps; the unprefixed ones were used.
 - The D-MPNN production run needs a GPU and was not run (a CPU D-MPNN recorded in an earlier
-  commit message scored below ridge and GBDT: 0.247 vs 0.367 and 0.387). 3.3-3.4 show affinity
+  commit message scored below ridge and GBDT: 0.247 vs 0.367 and 0.387). 3.4-3.6 show affinity
   quality is not the bottleneck for brain maps; for the profile task (3.1) it could matter.
 - Everything runs offline on synthetic data for testing; real-data numbers above were produced
   once on this repository's code and are reproducible with the commands below.
@@ -184,10 +248,17 @@ why, and 7 says what would be needed.
 1. **Ship the supported claim, stated precisely.** A scaffold-validated receptor-profile
    predictor with uncertainty and out-of-domain flags that matches a nearest-analogue lookup;
    present the brain map as exploratory. Do not claim it adds information beyond analogues.
-2. **If a brain-map claim is still wanted:** obtain more and better observed maps (more drugs,
-   a second lab, PET occupancy or receptor-specific readouts instead of CBF), pre-register the
-   test as in `docs/PREREGISTRATION.md`, and size it with `scripts/lodo_power.py`.
-3. **Test whether a learned model can beat kNN at all:** run the D-MPNN on GPU against the kNN
+2. **More maps is now the best-motivated ask, not a fishing trip.** 3.3 shows the receptor
+   basis genuinely carries anatomical information about these maps, so the open question is
+   narrow and well posed: what function of a molecule recovers the weights? Authors of
+   deposited drug-imaging datasets (Luppi 2023 and the Dukart group) can be approached with
+   that specific question rather than a vague request. Pre-register as in
+   `docs/PREREGISTRATION.md` and size it with `scripts/lodo_power.py`.
+3. **Chase the one non-null lead properly.** Occupancy with learned gains on zero-shot profiles
+   gave a diagonal 0.13 above its off-diagonal at p = 0.089 (3.4). At n = 8 that is noise-shaped;
+   at n = 20 it would be decisive either way. Register it as the primary hypothesis before
+   looking at any new map.
+4. **Test whether a learned model can beat kNN at all:** run the D-MPNN on GPU against the kNN
    baseline, and pre-register a confirmatory test on a time split or newly deposited ChEMBL
    data, restricted to molecules with nearest-training Tanimoto below 0.5 where the two differ.
 
@@ -203,6 +274,7 @@ python scripts/eval_profiles.py                                          # secti
 python scripts/evaluate.py --report --spins data/atlas/spins_scale100.npy   # 3.2, 3.3, 3.5
 python scripts/learned_gains.py --spins data/atlas/spins_scale100.npy       # 3.4
 python scripts/lodo_power.py --n-drugs 6
+python scripts/specificity_tests.py --spins data/atlas/spins_scale100.npy   # 3.3, 3.4
 python scripts/scout_neurovault.py --out docs/results/neurovault_scouting.md  # 3.6
 python scripts/audit_labels.py --labels data/labels.parquet --out docs/results/label_audit.md
 python scripts/design_screen.py --smiles-file docs/results/design_library.txt --high-regions <ids> --low-regions <ids>

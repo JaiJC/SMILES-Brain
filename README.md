@@ -33,12 +33,17 @@ with a **structure-to-affinity model**, unlocking two things nobody has shipped 
 |---|---|---|
 | Structure -> receptor profile on held-out scaffolds | within-molecule rho +0.52 vs +0.15 (receptor-mean baseline), but +0.49 for a nearest-analogue kNN baseline (`docs/results/profile_eval.md`) | **Supported vs a molecule-blind baseline; no advantage over kNN** |
 | Receptor densities can explain drug CBF maps | cross-validated r 0.46-0.81, 7 of 8 spin-significant | Supported |
+| That is receptor anatomy, not one gradient or smoothness | PC1 alone gives median r 0.15 vs 0.67 full; survives removing PC1; 7 of 8 drugs beat a rotated atlas (`docs/results/specificity_report.md`) | **Supported** |
 | Binding affinity is the weight that does it | 0 of 6 drugs beat a receptor-shuffle null (lab affinity, so not a model problem) | **Not supported** |
 | Occupancy + learned shared receptor gains does | pre-registered; 0 of 6 beat the null; criterion not met (`docs/results/learned_gains_report.md`) | **Not supported** (rules out strong effects only, 6 drugs) |
+| A drug's own profile predicts its own map better than other drugs' profiles | exact permutation test, p-floor 2.5e-5; smallest p = 0.089 over 8 model/subset combinations | **Not supported** (well powered) |
 | Predicted brain map matches real drug maps (zero-shot) | 1 of 8 drugs survives multiple-testing correction | **Not supported** |
 
 So the honest product today is a receptor-profile predictor (as good as nearest-analogue
-lookup) with uncertainty and out-of-domain flags; the brain map is a labelled hypothesis view. The repo is built so that
+lookup) with uncertainty and out-of-domain flags; the brain map is a labelled hypothesis view.
+The sharpened result is that the *basis* works and the *weights* are the open problem: receptor
+densities carry anatomically specific information about these drug maps, but no function of
+binding affinity tested here recovers the weighting that uses it. The repo is built so that
 better data can re-open the question: the tests, nulls, pre-registration and power tool are in
 place (`docs/PREREGISTRATION.md`, `scripts/lodo_power.py`).
 
