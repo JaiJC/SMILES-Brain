@@ -74,6 +74,10 @@ Two consequences:
   Hansen's and Luppi's dominance/PLS analyses fit weights to the data. Our own ceiling analysis
   is the closest thing to their method, and it *works* (cross-validated r median 0.67), which is
   consistent with them rather than against them.
-- **Two concrete experiments this suggests**, neither yet run: reproduce Dukart's actual
-  affinity test (correlate the per-receptor |r| profile against log Ki) on our data and atlas;
-  and add baseline CBF as a predictor and as a confound for the ceiling.
+- **Two concrete experiments this suggests.** The baseline-CBF one has now been run
+  (`docs/results/covariate_baseline_cbf.md`, REPORT section 3.10): in Schaefer-100 cortex it
+  predicts none of the eight maps once spin-tested, and partialling it out leaves the ceiling
+  unchanged, so it is not a confound here — but that is also a failed replication of their
+  activity effect, most likely because of the missing subcortex, the stricter null, or both.
+  Still to do: reproduce Dukart's actual affinity test (per-receptor |r| profile against
+  log Ki).

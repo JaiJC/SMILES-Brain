@@ -44,3 +44,7 @@ generalisation numbers you can defend in an interview.
 - [ ] GPU smoke test and production D-MPNN (needs a CUDA node; compare against the kNN baseline).
 - [x] Cross-drug specificity test (exact permutation, p-floor 2.5e-5): not specific, smallest p 0.089.
 - [x] Ceiling confound checks (PC1, residual, rotated atlas): the ceiling is receptor-specific for 7/8 drugs.
+- [x] Read the prior work's Methods: none uses affinity as a map weight (docs/PRIOR_WORK.md).
+- [x] Baseline CBF as predictor and ceiling confound: neither (docs/results/covariate_baseline_cbf.md).
+- [ ] Redo in a parcellation with subcortex; this is now the highest-value open experiment.
+

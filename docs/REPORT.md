@@ -19,6 +19,7 @@ Every number below is traced to a file under `docs/results/` or reproduced by th
 | 4 | Occupancy + learned shared receptor gains does not rescue it: 0 of 6 beat the null; pre-registered criterion not met | Established (negative); rules out strong effects only |
 | 5 | Zero-shot brain-map correlation: 1 of 8 drugs survives multiple-testing correction (risperidone) | **Not supported** |
 | 5b | No prior paper (Dukart 2018, Hansen 2022, Luppi 2023) builds a map as an affinity-weighted sum; all fit receptor weights to the data | **Established** (new, section 3.9) — the failed method is ours, not theirs |
+| 5c | Baseline CBF (Dukart's "underlying activity") predicts none of the 8 maps in cortex (0/8 spin-tested) and does not confound the ceiling (median +0.668 to +0.669) | **Established** (new, section 3.10) |
 | 6 | More validation maps are not readily available on NeuroVault (psilocybin 0, MDMA 0, benzodiazepines 0 matching collections) | Established for NeuroVault text search only |
 
 **What can be claimed:** "a reproducible, pre-registered harness showing that receptor density
@@ -216,6 +217,33 @@ strongest result is dopamine-antagonist CBF against striatal DAT, in regions thi
 excludes. And they included **baseline CBF** as a predictor, significant for nearly every drug
 even after controlling for receptor density; this project has never modelled it.
 
+### 3.10 Baseline CBF: it neither predicts the drug maps nor confounds the ceiling (`docs/results/covariate_baseline_cbf.md`)
+Reading the prior work (3.9) turned up an unmodelled predictor: Dukart et al. included baseline
+("underlying activity") CBF alongside receptor density, and found it significant for nearly
+every drug even after controlling for density. Their mean-CBF map ships in the same supplement
+as the drug maps, so this was testable directly. Parcellated to Schaefer-100, 0 regions missing.
+
+**It does not replicate here, and it does not confound anything.**
+
+| | result |
+|---|---|
+| drugs predicted by baseline CBF alone (spin-tested, p < 0.05) | **0 of 8**; median abs r 0.156, range 0.05-0.32 |
+| ceiling before partialling it out (median) | +0.668 |
+| ceiling after partialling it out (median) | **+0.669** (median change +0.005) |
+| drugs still beating a rotated atlas after partialling | **6 of 8** (was 7 of 8) |
+
+So section 3.3 survives a test it had not faced: the receptor ceiling is not mediated by
+baseline perfusion. Ketamine slips to p = 0.055 and methylphenidate still fails (p = 0.378),
+the same drug that fails every version of this check.
+
+Why the replication fails is worth stating rather than glossing. Dukart reported r = -0.48 to
+-0.62 at p < 0.001 for this predictor. Two differences could account for it, and this run
+cannot separate them: their 41 regions **included subcortex** while this is cortex-only, and
+their p-values came from parametric tests with Bonferroni correction rather than a
+spatial-autocorrelation-preserving null, so a correlation of that size over 41 large regions
+would not necessarily survive a spin test. Neither point is a criticism of their analysis;
+both mean the cortex-only, spin-tested version of their claim is a different and harder test.
+
 ## 4. Inverse design and generation
 
 - A defect was fixed here: the original design score compared raw pChEMBL values (4-10) with
@@ -260,9 +288,9 @@ why, and 7 says what would be needed.
 - **Cortex only is a sharper limitation than stated.** Dukart et al., the source of seven of
   the eight maps, worked in 41 regions including the striatum, and their strongest finding is
   there. Excluding subcortex may remove the signal rather than merely reduce coverage.
-- **Baseline CBF is an unmodelled predictor.** It was significant for nearly every drug in
-  Dukart et al. after controlling for receptor density. It is absent from every analysis here,
-  as a predictor and as a possible confound of the ceiling in 3.2 and 3.3.
+- **Baseline CBF has now been tested (3.10) and is not a confound here**, but the failed
+  replication of Dukart's activity effect is unexplained: it could be the missing subcortex or
+  the stricter null, and this run cannot separate those.
 - **The cross-drug test (3.4) is exploratory**, designed after the pre-registered work and run
   once. Eight model/subset combinations are reported without multiplicity correction, so its
   smallest p (0.089) should be read as weaker than it looks, not stronger.
@@ -292,10 +320,14 @@ why, and 7 says what would be needed.
    gave a diagonal 0.13 above its off-diagonal at p = 0.089 (3.4). At n = 8 that is noise-shaped;
    at n = 20 it would be decisive either way. Register it as the primary hypothesis before
    looking at any new map.
-4. **Run the two experiments reading the prior work suggested** (3.9), both cheap on existing
-   data: reproduce Dukart's actual affinity test (per-receptor |r| profile against log Ki), and
-   add baseline CBF as a predictor and as a ceiling confound. The second could change 3.2-3.3.
-5. **Test whether a learned model can beat kNN at all:** run the D-MPNN on GPU against the kNN
+4. **Redo this in a parcellation that includes subcortex.** This is now the highest-value
+   experiment. Dukart's strongest findings, both the DAT correlation and the activity effect,
+   live in the striatum, which this project excludes; 3.10 shows the activity effect vanishes
+   in cortex alone. `cammoun033` is configured but has no observed-map ingestion or spin null.
+   Note that spin tests do not apply to subcortical parcels, so the null needs rethinking.
+5. **Reproduce Dukart's actual affinity test** (per-receptor |r| profile against log Ki, which
+   is what they really did) on this atlas, as a like-for-like comparison.
+6. **Test whether a learned model can beat kNN at all:** run the D-MPNN on GPU against the kNN
    baseline, and pre-register a confirmatory test on a time split or newly deposited ChEMBL
    data, restricted to molecules with nearest-training Tanimoto below 0.5 where the two differ.
 
@@ -311,6 +343,8 @@ python scripts/eval_profiles.py                                          # secti
 python scripts/evaluate.py --report --spins data/atlas/spins_scale100.npy   # 3.2, 3.3, 3.5
 python scripts/learned_gains.py --spins data/atlas/spins_scale100.npy       # 3.4
 python scripts/lodo_power.py --n-drugs 6
+python scripts/covariate_test.py --covariate <Mean_CBF_forActivity.nii> --name "baseline CBF" \
+    --zero-as-missing --spins data/atlas/spins_scale100.npy                  # 3.10
 python scripts/specificity_tests.py --spins data/atlas/spins_scale100.npy   # 3.3, 3.4
 python scripts/scout_neurovault.py --out docs/results/neurovault_scouting.md  # 3.6
 python scripts/audit_labels.py --labels data/labels.parquet --out docs/results/label_audit.md
