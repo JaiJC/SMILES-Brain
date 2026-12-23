@@ -408,8 +408,14 @@ why, and 7 says what would be needed.
   (3.7), the receptor-shuffle null (3.5), the learned-gains test (3.6), the cross-drug test
   (3.4) and the replication attempt (3.12) all run on these. So the project's negatives are
   properly read as **"affinity as this project can measure it"**, not "affinity in principle".
-  A complete single-methodology panel for eight drugs would remove this caveat from all of
-  them at once, and is the cheapest high-value thing left to do.
+  A complete single-methodology panel would remove this caveat from all of them at once —
+  but it **cannot be assembled from the sources reachable here**, which was measured rather
+  than assumed (`docs/results/affinity_coverage.md`): of the 152 drug-by-receptor cells,
+  ChEMBL has an exact pKi for 26% and no record at all for 55%, the merged ChEMBL + PDSP data
+  already in this repository covers 47%, and recovering the censored `>` records that
+  `fetch_affinity` discards would add exactly **one** cell. Closing the gap needs a source
+  that screened every drug against every receptor and reported non-binding explicitly; the
+  PDSP server does not respond from this environment.
 - **n = 8 drugs, seven from one paper** (one lab, one ASL protocol), all CBF; only 6 evaluable
   for measured-affinity tests. This is the binding limitation. It is now quantified rather
   than asserted: the primary null excludes drug-specific signal above about 10% (3.4), and the
@@ -458,11 +464,13 @@ why, and 7 says what would be needed.
    and the ceiling there has no p-value. Candidates are spinning cortical parcels while
    permuting subcortical ones within tissue class, or a generative autocorrelation-matched
    null.
-5. **Get a single-methodology affinity panel.** 3.12 is limited by sparse ChEMBL medians, not
-   by the method. A complete panel for the eight catalog drugs measured one way (PDSP Ki
-   database proper, or the Bymaster-style source Dukart used) would make the replication
-   attempt decisive instead of qualified. This is a data-collection task, not a modelling one,
-   and it is cheap.
+5. **Get a single-methodology affinity panel — but not from ChEMBL.** 3.12 is limited by
+   sparse affinity data, and an audit (`docs/results/affinity_coverage.md`) shows ChEMBL
+   cannot supply the missing 53%: it has no record at all for 55% of cells. The routes left
+   are the PDSP Ki database itself (its server is unreachable from here), the published panel
+   Dukart used (Bymaster et al., which covers only the three antipsychotics), or commissioning
+   the assays. Until one of those exists, 3.12 stays qualified and no amount of re-querying
+   changes it.
 6. **Test whether a learned model can beat kNN at all:** run the D-MPNN on GPU against the kNN
    baseline, and pre-register a confirmatory test on a time split or newly deposited ChEMBL
    data, restricted to molecules with nearest-training Tanimoto below 0.5 where the two differ.
