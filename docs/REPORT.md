@@ -402,6 +402,14 @@ why, and 7 says what would be needed.
 - **Licensing.** The receptor atlas is CC BY-NC-SA 4.0 (non-commercial), so the projection stage and
   everything validated against it carry that restriction; the label tables are ChEMBL/PDSP-derived
   (CC BY-SA 3.0 for ChEMBL). See `DATA_LICENSES.md`; this is not legal advice.
+- **Our measured affinity profiles are sparse, and this cuts across every affinity-based
+  result here.** Per drug, receptors with a measured pKi: haloperidol 16/19, risperidone 15,
+  ketamine 14, methylphenidate 12, olanzapine 8, LSD 4, escitalopram 2, midazolam 1. Tier A
+  (3.7), the receptor-shuffle null (3.5), the learned-gains test (3.6), the cross-drug test
+  (3.4) and the replication attempt (3.12) all run on these. So the project's negatives are
+  properly read as **"affinity as this project can measure it"**, not "affinity in principle".
+  A complete single-methodology panel for eight drugs would remove this caveat from all of
+  them at once, and is the cheapest high-value thing left to do.
 - **n = 8 drugs, seven from one paper** (one lab, one ASL protocol), all CBF; only 6 evaluable
   for measured-affinity tests. This is the binding limitation. It is now quantified rather
   than asserted: the primary null excludes drug-specific signal above about 10% (3.4), and the
