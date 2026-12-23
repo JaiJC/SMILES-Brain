@@ -287,6 +287,15 @@ Nothing reaches significance, the rank statistic sits at chance, and the ceiling
 regions that carry the published effects, and in an analysis that demonstrably recovers those
 effects, affinity still carries no drug-specific information about the maps.
 
+**Is the DAT correlation just a cortex-versus-subcortex step?** It is the obvious objection,
+and it is partly fair: DAT density is itself 80% explained by the tissue split (point-biserial
+r = +0.800, cortex mean -0.38 against subcortex +1.70). But the correlation is not only that
+step. Partialling out a binary cortex/subcortex indicator leaves haloperidol at +0.612,
+risperidone at +0.622 and olanzapine at +0.352, and *within the 15 subcortical regions alone*
+the correlations are +0.856, +0.897 and +0.606. Methylphenidate collapses to +0.086, as it
+should. So there is a real gradient inside the subcortex, not merely a two-group difference —
+though the within-subcortex estimates rest on 15 regions and should be read as such.
+
 Null caveat, stated plainly: **no spatial null is used anywhere in 3.11.** Spin tests are
 undefined for subcortical parcels. The cross-drug and receptor-permutation tests do not need
 one, so their p-values stand; the ceiling and the single-receptor correlations above are
