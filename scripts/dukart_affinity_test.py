@@ -105,7 +105,8 @@ def main() -> None:
     if pooled_three is not None:
         frame.loc[frame.index[-1], "drug"] = "pooled (Dukart's three)"
     args.out.parent.mkdir(parents=True, exist_ok=True)
-    frame.to_csv(args.out.with_name("dukart_affinity.csv"), index=False)
+    table_path = args.out.with_suffix(".csv")
+    frame.to_csv(table_path, index=False)
 
     supported = [r.drug for r in results if r.supports_prediction]
     md = ["# Dukart et al.'s affinity analysis, reproduced on this project's data", "",
@@ -144,7 +145,7 @@ def main() -> None:
                           "floor_unmeasured": args.floor_unmeasured,
                           "atlas": str(atlas_path)},
         seed=args.seed, input_paths=[atlas_path, args.labels])
-    print(f"table -> {args.out.with_name('dukart_affinity.csv')}\nmanifest -> {manifest}")
+    print(f"table -> {table_path}\nmanifest -> {manifest}")
 
 
 if __name__ == "__main__":
