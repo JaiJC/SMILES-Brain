@@ -5,6 +5,7 @@ import pytest
 
 from smilesbrain.validation.crossdrug import (
     collapse_groups,
+    detectable_specificity,
     cross_drug_matrix,
     matching_test,
     rank_matrix,
@@ -131,3 +132,29 @@ def test_collapse_groups_keeps_one_per_class_in_order():
     kept = collapse_groups(["ketamine", "haloperidol", "risperidone", "olanzapine", "LSD"], groups)
     assert kept == ["ketamine", "haloperidol", "LSD"]
     assert collapse_groups(["a", "b"], {}) == ["a", "b"]
+
+
+def test_detectable_specificity_rises_with_signal_and_is_calibrated_at_zero():
+    """The power curve must start at the nominal false-positive rate and reach high power."""
+    rng = np.random.default_rng(0)
+    observed = {d: rng.standard_normal(60) for d in DRUGS}
+    curve = detectable_specificity(observed, levels=(0.0, 0.1, 0.5, 1.0), n_studies=60, seed=1)
+    assert [row["alpha"] for row in curve] == [0.0, 0.1, 0.5, 1.0]
+    assert all(row["n_drugs"] == 8 for row in curve)
+    powers = [row["power"] for row in curve]
+    assert powers[0] < 0.15                      # no drug-specific signal -> near nominal
+    assert powers[-1] > 0.8                      # a perfect model is detected
+    # Non-decreasing: power saturates at 1.0, so strict monotonicity would be wrong.
+    assert all(b >= a - 1e-9 for a, b in zip(powers, powers[1:]))
+    ranks = [row["mean_rank"] for row in curve]
+    assert abs(ranks[0] - 0.5) < 0.1 and ranks[-1] > 0.9
+
+
+def test_detectable_specificity_is_weaker_with_fewer_drugs():
+    """Fewer drugs must cost power; this is what makes the n=8 limit quantitative."""
+    rng = np.random.default_rng(2)
+    eight = {d: rng.standard_normal(60) for d in DRUGS}
+    four = {d: eight[d] for d in DRUGS[:4]}
+    a = detectable_specificity(eight, levels=(0.4,), n_studies=60, seed=3)[0]["power"]
+    b = detectable_specificity(four, levels=(0.4,), n_studies=60, seed=3)[0]["power"]
+    assert a > b

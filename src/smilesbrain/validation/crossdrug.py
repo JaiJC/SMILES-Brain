@@ -198,3 +198,49 @@ def collapse_groups(drugs: Sequence[str], groups: dict[str, str]) -> list[str]:
         seen.add(key)
         out.append(drug)
     return out
+
+
+def detectable_specificity(
+    observed: dict[str, np.ndarray],
+    *,
+    levels: tuple[float, ...] = (0.0, 0.1, 0.2, 0.3, 0.4, 0.5, 0.7, 1.0),
+    n_studies: int = 200,
+    noise: float = 1.0,
+    seed: int = 0,
+) -> list[dict]:
+    """How much drug-specific signal would this many drugs let the matching test detect?
+
+    A p-value above 0.05 only means "not detected". To make a null informative you have to say
+    what you *could* have detected. This builds synthetic model predictions from the real
+    observed maps, so the drugs' real similarity structure (three antipsychotics, a shared
+    spatial pattern) is preserved, and sweeps how drug-specific those predictions are:
+
+        prediction for drug i  =  alpha * (its own map)  +  (1 - alpha) * (mean of all maps)
+                                  + noise
+
+    alpha = 0 is a model that knows nothing about the drug; alpha = 1 is a perfect one. For
+    each level it reports the share of simulated studies in which the matching test reaches
+    p < 0.05, and the mean rank it produces, so an observed mean rank can be read against them.
+    """
+    drugs = sorted(observed)
+    maps = np.array([np.asarray(observed[d], dtype=float) for d in drugs])
+    maps = (maps - maps.mean(axis=1, keepdims=True)) / (maps.std(axis=1, keepdims=True) + 1e-12)
+    shared = maps.mean(axis=0)
+    rng = np.random.default_rng(seed)
+
+    out = []
+    for alpha in levels:
+        powers, ranks = [], []
+        for _ in range(n_studies):
+            preds = {
+                d: alpha * maps[i] + (1 - alpha) * shared + noise * rng.standard_normal(maps.shape[1])
+                for i, d in enumerate(drugs)
+            }
+            matrix = cross_drug_matrix(drugs, observed, lambda _t, s, p=preds: p[s])
+            res = matching_test(matrix, drugs, seed=int(rng.integers(1 << 30)))
+            powers.append(np.isfinite(res.p_mean_diagonal) and res.p_mean_diagonal < 0.05)
+            ranks.append(res.mean_rank)
+        out.append({"alpha": alpha, "n_drugs": len(drugs), "n_studies": n_studies,
+                    "power": float(np.mean(powers)),
+                    "mean_rank": float(np.nanmean(ranks))})
+    return out

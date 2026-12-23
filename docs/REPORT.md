@@ -21,6 +21,7 @@ Every number below is traced to a file under `docs/results/` or reproduced by th
 | 5b | No prior paper (Dukart 2018, Hansen 2022, Luppi 2023) builds a map as an affinity-weighted sum; all fit receptor weights to the data | **Established** (new, section 3.9) — the failed method is ours, not theirs |
 | 5c | Baseline CBF (Dukart's "underlying activity") predicts none of the 8 maps in cortex (0/8 spin-tested) and does not confound the ceiling (median +0.668 to +0.669) | **Established** (new, section 3.10) |
 | 5d | Including the subcortex recovers Dukart's DAT finding (haloperidol +0.82, risperidone +0.82) but does not rescue the project's claim (cross-drug smallest p 0.138, receptor-permutation 0/6) | **Established** (new, section 3.11) |
+| 5e | Dukart's own affinity test does not replicate here (pooled p 0.060 with subcortex), but our affinity profiles are far sparser than theirs, so absence cannot be separated from weak inputs | **Qualified negative** (new, section 3.12) |
 | 6 | More validation maps are not readily available on NeuroVault (psilocybin 0, MDMA 0, benzodiazepines 0 matching collections) | Established for NeuroVault text search only |
 
 **What can be claimed:** "a reproducible, pre-registered harness showing that receptor density
@@ -136,6 +137,27 @@ diagonal 0.13 above its off-diagonal at p = 0.089. That is the only non-null sig
 whole project, it is not significant, it comes from the model with the most fitted parameters,
 and it is one of eight combinations tested with no multiplicity correction. **It is a lead for
 a larger dataset, not a result.**
+
+**What this null can and cannot rule out (`docs/results/crossdrug_power.csv`).** A p-value
+above 0.05 only says "not detected", so the test was calibrated against the real maps. Model
+predictions were simulated as `alpha * (the drug's own map) + (1 - alpha) * (the mean of all
+maps) + noise`, keeping the real similarity structure of the eight drugs: `alpha` is literally
+how much of a prediction is drug-specific, and `alpha = 0` is a model that knows nothing about
+which drug it was given. Over 300 simulated studies per level:
+
+| alpha (drug-specific share) | power at p<0.05 | mean rank |
+|---:|---:|---:|
+| 0.00 | 0.04 | 0.493 |
+| 0.05 | 0.40 | 0.652 |
+| **0.10** | **0.83** | 0.750 |
+| 0.15 | 0.98 | 0.848 |
+| 0.20 | 1.00 | 0.906 |
+
+**Eight drugs are enough to detect a model that is only 10% drug-specific, with 83% power.**
+The observed mean rank is 0.483, sitting on the `alpha = 0` row (0.493) rather than between
+rows. So this is not an underpowered null: it excludes drug-specific content above roughly
+10%, and what remains possible is a signal smaller than that. That is a bounded claim, and it
+is the form the n = 8 limitation should be read in throughout this report.
 
 As a correctness check, this analysis's diagonal reproduces the committed Tier A correlations
 exactly (`docs/results/validation_tiers.csv`), so it is measuring the same thing by a
@@ -302,6 +324,49 @@ one, so their p-values stand; the ceiling and the single-receptor correlations a
 descriptive and carry no p-value. Designing a defensible spatial null for a mixed
 cortical-subcortical parcellation is open work.
 
+### 3.12 Dukart's own affinity test, reproduced: a qualified failure (`docs/results/dukart_affinity_cammoun033.md`)
+Falsifying a method nobody published (3.9) refutes nothing, so the right target is the claim
+they actually made: that a drug binds more tightly to the receptors whose density maps
+correlate most strongly with its CBF map. Their statistic is the correlation between a drug's
+profile of |Fisher-z| density-to-map correlations and its affinity profile. No map is predicted
+and no weight is applied, so it avoids the collinearity that makes fitted weights unstable.
+They reported pooled p < 0.001 over risperidone, olanzapine and haloperidol.
+
+Run here with a receptor-permutation null (a spin test is the wrong tool: the correlation is
+across receptors, not space), and with the sign flipped because pKi rises where their log Ki
+falls, so **positive is the predicted direction**:
+
+| region set | pooled, all drugs | pooled, Dukart's three | drugs in predicted direction at p<0.05 |
+|---|---|---|---|
+| Schaefer-100, cortex | r +0.120, p 0.52 | r +0.026, p 0.58 | 0 of 6 |
+| Cammoun-033, with subcortex | r +0.237, **p 0.060** | r +0.103, p 0.081 | 0 of 6 |
+| Cammoun-033, unmeasured floored at pKi 5 (as they did) | r +0.238, p 0.115 | r +0.136, p 0.142 | 0 of 8 |
+
+**It does not replicate, but the failure is qualified and the qualification matters.** With
+subcortex the direction turns positive for five of six drugs and the pooled test reaches
+p = 0.060, so the data lean their way without getting there. Three differences from their
+setup could each account for that, and this run cannot separate them:
+
+1. **Our affinity data is far thinner than theirs.** They used one complete 13-receptor panel
+   measured by a single methodology (Bymaster et al.). Ours are ChEMBL/PDSP medians with large
+   gaps: escitalopram has 2 of 19 receptors measured, midazolam 1, LSD 4. For four of the six
+   drugs the *strongest-correlating* receptor has no measured affinity at all. This is the most
+   likely explanation and it is a limitation of our inputs, not evidence against their result.
+2. **Different receptor data**: their 13-receptor ex vivo maps on a 3-point ordinal scale
+   against our 19-receptor continuous PET atlas.
+3. **Different null**: a receptor permutation here against a parametric p-value there. This is
+   not the main driver — at our pooled r of 0.103 over 39 points a parametric test would not
+   reach significance either.
+
+So the honest statement is: **we cannot reproduce their affinity effect, and we cannot
+distinguish a real absence from our own weaker affinity inputs.** That bounds what this
+project may say about prior work. It does not license the claim that their result is wrong,
+and the report does not make it.
+
+What this does settle is narrower and still useful: **on affinity data of the kind a
+structure-prediction pipeline would actually produce — sparse, multi-source, ChEMBL-derived —
+the affinity-to-map relationship is not recoverable**, by their method or by ours.
+
 ## 4. Inverse design and generation
 
 - A defect was fixed here: the original design score compared raw pChEMBL values (4-10) with
@@ -338,7 +403,10 @@ why, and 7 says what would be needed.
   everything validated against it carry that restriction; the label tables are ChEMBL/PDSP-derived
   (CC BY-SA 3.0 for ChEMBL). See `DATA_LICENSES.md`; this is not legal advice.
 - **n = 8 drugs, seven from one paper** (one lab, one ASL protocol), all CBF; only 6 evaluable
-  for measured-affinity tests. Strong claims in either direction need more drugs.
+  for measured-affinity tests. This is the binding limitation. It is now quantified rather
+  than asserted: the primary null excludes drug-specific signal above about 10% (3.4), and the
+  learned-gains null excludes held-out r above about 0.6 (3.6). Smaller effects than those
+  remain possible and would need more drugs.
 - Cortex only (100 parcels); several of these drugs act subcortically.
 - **The ceiling is not uniform.** Midazolam's ceiling is essentially one gradient (PC1 share
   0.98) and methylphenidate's does not beat a rotated atlas (p = 0.428), so 3.3's conclusion
@@ -382,8 +450,11 @@ why, and 7 says what would be needed.
    and the ceiling there has no p-value. Candidates are spinning cortical parcels while
    permuting subcortical ones within tissue class, or a generative autocorrelation-matched
    null.
-5. **Reproduce Dukart's actual affinity test** (per-receptor |r| profile against log Ki, which
-   is what they really did) on this atlas, as a like-for-like comparison.
+5. **Get a single-methodology affinity panel.** 3.12 is limited by sparse ChEMBL medians, not
+   by the method. A complete panel for the eight catalog drugs measured one way (PDSP Ki
+   database proper, or the Bymaster-style source Dukart used) would make the replication
+   attempt decisive instead of qualified. This is a data-collection task, not a modelling one,
+   and it is cheap.
 6. **Test whether a learned model can beat kNN at all:** run the D-MPNN on GPU against the kNN
    baseline, and pre-register a confirmatory test on a time split or newly deposited ChEMBL
    data, restricted to molecules with nearest-training Tanimoto below 0.5 where the two differ.
@@ -404,6 +475,8 @@ python scripts/covariate_test.py --covariate <Mean_CBF_forActivity.nii> --name "
     --zero-as-missing --spins data/atlas/spins_scale100.npy                  # 3.10
 python -m smilesbrain.data.fetch_atlas --parcellation cammoun033              # 3.11
 python scripts/subcortex_test.py --info <Cammoun info CSV>                    # 3.11
+python scripts/dukart_affinity_test.py --parcellation cammoun033 \
+    --atlas data/atlas/density_scale033.csv --maps-dir data/validation_cammoun033  # 3.12
 python scripts/specificity_tests.py --spins data/atlas/spins_scale100.npy   # 3.3, 3.4
 python scripts/scout_neurovault.py --out docs/results/neurovault_scouting.md  # 3.6
 python scripts/audit_labels.py --labels data/labels.parquet --out docs/results/label_audit.md
