@@ -47,4 +47,6 @@ generalisation numbers you can defend in an interview.
 - [x] Read the prior work's Methods: none uses affinity as a map weight (docs/PRIOR_WORK.md).
 - [x] Baseline CBF as predictor and ceiling confound: neither (docs/results/covariate_baseline_cbf.md).
 - [ ] Redo in a parcellation with subcortex; this is now the highest-value open experiment.
+- [x] Subcortex rerun in Cammoun-033: Dukart's DAT finding replicates, the project's claim does not.
+- [ ] A spatial null valid for mixed cortical-subcortical parcellations (the remaining gap).
 

@@ -1,0 +1,17 @@
+view,model,subset,n_drugs,mean_diagonal,mean_offdiagonal,p_mean_diagonal,mean_rank,identified,exact,verdict
+all 83 regions (cortex + subcortex),A plain projection (measured),all drugs,6,-0.035592896610066455,-0.04861301000269395,0.4361111111111111,0.5,1,True,NOT SPECIFIC
+all 83 regions (cortex + subcortex),A plain projection (measured),one per class,4,0.168616912993173,0.09401427608828634,0.20833333333333334,0.3333333333333333,0,True,NOT SPECIFIC
+all 83 regions (cortex + subcortex),B plain projection (zero-shot),all drugs,8,-0.1748415962226884,-0.19603096874216844,0.44399801587301585,0.3928571428571428,1,True,NOT SPECIFIC
+all 83 regions (cortex + subcortex),B plain projection (zero-shot),one per class,6,-0.03592921067006233,-0.17268536880180604,0.1375,0.5666666666666668,1,True,NOT SPECIFIC
+all 83 regions (cortex + subcortex),A occupancy x gains (measured),all drugs,6,0.4339343977350267,0.4043603514924991,0.14305555555555555,0.6,1,True,NOT SPECIFIC
+all 83 regions (cortex + subcortex),A occupancy x gains (measured),one per class,4,0.32549582592876547,0.32214587060084654,0.4166666666666667,0.41666666666666663,1,True,NOT SPECIFIC
+all 83 regions (cortex + subcortex),B occupancy x gains (zero-shot),all drugs,8,0.31136243319930557,0.3063958536053234,0.3374007936507937,0.5535714285714286,1,True,NOT SPECIFIC
+all 83 regions (cortex + subcortex),B occupancy x gains (zero-shot),one per class,6,0.21113168056563314,0.21362001134077793,0.5777777777777777,0.4666666666666666,1,True,NOT SPECIFIC
+68 cortical regions only,A plain projection (measured),all drugs,6,-0.19025195400426564,0.00579267871230826,0.8944444444444445,0.4000000000000001,1,True,NOT SPECIFIC
+68 cortical regions only,A plain projection (measured),one per class,4,-0.0730900975733846,0.1645235790436543,0.9166666666666666,0.41666666666666663,1,True,NOT SPECIFIC
+68 cortical regions only,B plain projection (zero-shot),all drugs,8,-0.0754291300388554,-0.043487884236463915,0.6162202380952381,0.44642857142857145,0,True,NOT SPECIFIC
+68 cortical regions only,B plain projection (zero-shot),one per class,6,-0.01705904091981276,-0.09623760050416423,0.2722222222222222,0.6333333333333333,0,True,NOT SPECIFIC
+68 cortical regions only,A occupancy x gains (measured),all drugs,6,0.0661876602660816,0.0817183408029766,0.5513888888888889,0.30000000000000004,0,True,NOT SPECIFIC
+68 cortical regions only,A occupancy x gains (measured),one per class,4,0.015460694385508657,0.06093960064521784,0.6666666666666666,0.25,0,True,NOT SPECIFIC
+68 cortical regions only,B occupancy x gains (zero-shot),all drugs,8,-0.003256379301687262,0.041573072018990534,0.7003472222222222,0.39285714285714285,1,True,NOT SPECIFIC
+68 cortical regions only,B occupancy x gains (zero-shot),one per class,6,0.04735905226966355,0.005345165388677361,0.2847222222222222,0.46666666666666673,1,True,NOT SPECIFIC

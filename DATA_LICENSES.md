@@ -23,6 +23,11 @@ advice**; confirm anything you rely on commercially with the data owners.
 - **Share-alike data.** If you redistribute `data/affinity_merged/` or `data/affinity_pdsp/`,
   keep the ChEMBL attribution and release them under CC BY-SA 3.0 (or a compatible licence).
   The MIT licence on the code does not override that for those folders.
+- **No brain maps are committed.** Parcellated receptor-density atlases and parcellated drug
+  or CBF maps stay out of git (`.gitignore`), because the atlas is non-commercial and the drug
+  maps belong to their original publications. Only derived statistics — correlations, p-values,
+  summary tables — are in `docs/results/`. One parcellated CBF map was committed by mistake in
+  an earlier commit and has been removed from tracking; it remains in that commit's history.
 - **Trained artifacts** (`artifacts/*.joblib`) are derived from the labels above and are
   gitignored. Whether a model trained on CC BY-SA data must itself be share-alike is a legal
   question this file does not answer.

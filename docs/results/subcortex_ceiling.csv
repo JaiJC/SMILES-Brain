@@ -1,0 +1,17 @@
+view,drug,r_ceiling_cv
+all 83 regions (cortex + subcortex),LSD,0.761184852607081
+all 83 regions (cortex + subcortex),escitalopram,0.3518306147775876
+all 83 regions (cortex + subcortex),haloperidol,0.8764503123207343
+all 83 regions (cortex + subcortex),ketamine,0.5547586059604586
+all 83 regions (cortex + subcortex),methylphenidate,0.0786801238661504
+all 83 regions (cortex + subcortex),midazolam,0.3881878042118421
+all 83 regions (cortex + subcortex),olanzapine,0.8442763457857804
+all 83 regions (cortex + subcortex),risperidone,0.8945638625573892
+68 cortical regions only,LSD,0.9024591351625882
+68 cortical regions only,escitalopram,0.5634814804004851
+68 cortical regions only,haloperidol,0.7770806207519523
+68 cortical regions only,ketamine,0.49273905160021186
+68 cortical regions only,methylphenidate,0.2872242503138726
+68 cortical regions only,midazolam,0.3438351340534941
+68 cortical regions only,olanzapine,0.789085601478596
+68 cortical regions only,risperidone,0.7119529514967488

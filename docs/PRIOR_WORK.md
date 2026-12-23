@@ -53,9 +53,12 @@ seven of its eight maps:
 
 Two consequences:
 
-1. **The subcortex is not a side note.** Dukart's strongest single result is the correlation of
-   dopamine-antagonist CBF maps with DAT density, and their regions include the striatum. This
-   project excludes exactly the regions where those drugs act most.
+1. **The subcortex is not a side note — and this has now been tested.** Dukart's strongest
+   single result is the correlation of dopamine-antagonist CBF maps with DAT density, and their
+   regions include the striatum. Redoing the analysis in Cammoun-033 (REPORT section 3.11)
+   **reproduces that finding** (haloperidol +0.82, risperidone +0.82, olanzapine +0.53, and the
+   methylphenidate exception they also report) where cortex alone does not. The project's own
+   claim is unchanged by it.
 2. **Baseline CBF was a significant predictor for nearly every drug**, and stayed significant
    after controlling for receptor density (midazolam p = 0.003, methylphenidate p = 0.033,
    haloperidol p < 0.001, olanzapine p < 0.001, risperidone p = 0.050 and p < 0.001). This

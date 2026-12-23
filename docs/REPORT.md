@@ -20,6 +20,7 @@ Every number below is traced to a file under `docs/results/` or reproduced by th
 | 5 | Zero-shot brain-map correlation: 1 of 8 drugs survives multiple-testing correction (risperidone) | **Not supported** |
 | 5b | No prior paper (Dukart 2018, Hansen 2022, Luppi 2023) builds a map as an affinity-weighted sum; all fit receptor weights to the data | **Established** (new, section 3.9) — the failed method is ours, not theirs |
 | 5c | Baseline CBF (Dukart's "underlying activity") predicts none of the 8 maps in cortex (0/8 spin-tested) and does not confound the ceiling (median +0.668 to +0.669) | **Established** (new, section 3.10) |
+| 5d | Including the subcortex recovers Dukart's DAT finding (haloperidol +0.82, risperidone +0.82) but does not rescue the project's claim (cross-drug smallest p 0.138, receptor-permutation 0/6) | **Established** (new, section 3.11) |
 | 6 | More validation maps are not readily available on NeuroVault (psilocybin 0, MDMA 0, benzodiazepines 0 matching collections) | Established for NeuroVault text search only |
 
 **What can be claimed:** "a reproducible, pre-registered harness showing that receptor density
@@ -244,6 +245,54 @@ spatial-autocorrelation-preserving null, so a correlation of that size over 41 l
 would not necessarily survive a spin test. Neither point is a criticism of their analysis;
 both mean the cortex-only, spin-tested version of their claim is a different and harder test.
 
+### 3.11 Subcortex: the prior findings come back, the project's claim still does not (`docs/results/subcortex_report.md`)
+The most serious remaining threat to the negative result was that it might be an artefact of
+looking only at cortex. Everything was therefore redone in Cammoun-2012 scale 033 (83 regions:
+68 cortical, 15 subcortical including caudate, putamen, pallidum and accumbens), run twice in
+that same parcellation — all 83 regions and the 68 cortical ones — so any difference is the
+subcortex and not a change of atlas. The region ordering was validated first by painting the
+verified Schaefer-100 densities into volume and reparcellating: r = 0.85 to 0.96 across five
+receptors against Hansen's own Cammoun vectors, against about 0 for a rolled-order control.
+
+**Dukart's headline finding replicates, and only with subcortex.** Their result was strong
+DAT correlations for the dopamine antagonists but not for the reuptake inhibitor
+methylphenidate. Correlation of each drug map with DAT density:
+
+| drug | all 83 regions | cortex only | difference |
+|---|---:|---:|---:|
+| haloperidol | **+0.822** | +0.421 | +0.401 |
+| risperidone | **+0.816** | +0.355 | +0.461 |
+| olanzapine | **+0.529** | +0.065 | +0.464 |
+| methylphenidate (reuptake inhibitor) | +0.206 | +0.172 | +0.034 |
+
+That is their pattern, including the methylphenidate exception. Their baseline-CBF effect
+partly recovers too: median absolute r rises from 0.174 in cortex to 0.331 with subcortex,
+against the 0.48 to 0.62 they report. So **3.10's failed replication was a cortex artefact**,
+and the pipeline reproduces published findings when it is pointed at the right regions. (These
+are correlations without a null, which is like-for-like with their analysis; see below.)
+
+**The project's own claim does not improve.** With subcortex included:
+
+| test | all 83 regions | cortex only |
+|---|---|---|
+| cross-drug specificity, smallest p over 8 model/subset rows | 0.138 | 0.272 |
+| cross-drug mean rank (0.5 = chance) | 0.483 | 0.408 |
+| receptor-permutation null, drugs beating it | 0/6 | 0/6 |
+| ceiling, median cross-validated r | +0.658 | +0.638 |
+
+Nothing reaches significance, the rank statistic sits at chance, and the ceiling barely moves.
+
+**This is the most useful thing in the project.** The obvious objection to the negative result
+— "you excluded the regions where these drugs act" — is now tested and answered. In the very
+regions that carry the published effects, and in an analysis that demonstrably recovers those
+effects, affinity still carries no drug-specific information about the maps.
+
+Null caveat, stated plainly: **no spatial null is used anywhere in 3.11.** Spin tests are
+undefined for subcortical parcels. The cross-drug and receptor-permutation tests do not need
+one, so their p-values stand; the ceiling and the single-receptor correlations above are
+descriptive and carry no p-value. Designing a defensible spatial null for a mixed
+cortical-subcortical parcellation is open work.
+
 ## 4. Inverse design and generation
 
 - A defect was fixed here: the original design score compared raw pChEMBL values (4-10) with
@@ -285,12 +334,11 @@ why, and 7 says what would be needed.
 - **The ceiling is not uniform.** Midazolam's ceiling is essentially one gradient (PC1 share
   0.98) and methylphenidate's does not beat a rotated atlas (p = 0.428), so 3.3's conclusion
   holds for most drugs but not all.
-- **Cortex only is a sharper limitation than stated.** Dukart et al., the source of seven of
-  the eight maps, worked in 41 regions including the striatum, and their strongest finding is
-  there. Excluding subcortex may remove the signal rather than merely reduce coverage.
-- **Baseline CBF has now been tested (3.10) and is not a confound here**, but the failed
-  replication of Dukart's activity effect is unexplained: it could be the missing subcortex or
-  the stricter null, and this run cannot separate those.
+- **Cortex only has now been tested (3.11) and is not the explanation**, but the subcortical
+  analysis has **no spatial null**, so its ceiling and single-receptor numbers are descriptive.
+  A null for mixed cortical-subcortical parcellations is open work.
+- **Baseline CBF is not a confound (3.10)**; its failed replication there is now largely
+  explained by the missing subcortex (3.11), though the stricter null may also contribute.
 - **The cross-drug test (3.4) is exploratory**, designed after the pre-registered work and run
   once. Eight model/subset combinations are reported without multiplicity correction, so its
   smallest p (0.089) should be read as weaker than it looks, not stronger.
@@ -320,11 +368,11 @@ why, and 7 says what would be needed.
    gave a diagonal 0.13 above its off-diagonal at p = 0.089 (3.4). At n = 8 that is noise-shaped;
    at n = 20 it would be decisive either way. Register it as the primary hypothesis before
    looking at any new map.
-4. **Redo this in a parcellation that includes subcortex.** This is now the highest-value
-   experiment. Dukart's strongest findings, both the DAT correlation and the activity effect,
-   live in the striatum, which this project excludes; 3.10 shows the activity effect vanishes
-   in cortex alone. `cammoun033` is configured but has no observed-map ingestion or spin null.
-   Note that spin tests do not apply to subcortical parcels, so the null needs rethinking.
+4. **Build a spatial null for mixed cortical-subcortical parcellations.** This is the main
+   methodological gap left by 3.11: its conclusions rest on tests that need no spatial null,
+   and the ceiling there has no p-value. Candidates are spinning cortical parcels while
+   permuting subcortical ones within tissue class, or a generative autocorrelation-matched
+   null.
 5. **Reproduce Dukart's actual affinity test** (per-receptor |r| profile against log Ki, which
    is what they really did) on this atlas, as a like-for-like comparison.
 6. **Test whether a learned model can beat kNN at all:** run the D-MPNN on GPU against the kNN
@@ -345,6 +393,8 @@ python scripts/learned_gains.py --spins data/atlas/spins_scale100.npy       # 3.
 python scripts/lodo_power.py --n-drugs 6
 python scripts/covariate_test.py --covariate <Mean_CBF_forActivity.nii> --name "baseline CBF" \
     --zero-as-missing --spins data/atlas/spins_scale100.npy                  # 3.10
+python -m smilesbrain.data.fetch_atlas --parcellation cammoun033              # 3.11
+python scripts/subcortex_test.py --info <Cammoun info CSV>                    # 3.11
 python scripts/specificity_tests.py --spins data/atlas/spins_scale100.npy   # 3.3, 3.4
 python scripts/scout_neurovault.py --out docs/results/neurovault_scouting.md  # 3.6
 python scripts/audit_labels.py --labels data/labels.parquet --out docs/results/label_audit.md

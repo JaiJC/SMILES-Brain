@@ -5,7 +5,7 @@
         --source "Author et al. YEAR, doi:..." --n-subjects 24 --contrast "ketamine > placebo"
 
 Writes the catalog entry's `file` (configs/validation_maps.yaml) as one value per region in the
-selected parcellation (Schaefer only), plus `<file>.provenance.json` recording source, n,
+selected parcellation, plus `<file>.provenance.json` recording source, n,
 contrast, input hash and how many regions had no data. The CSV is round-trip checked with the
 harness's own `load_observed_map`.
 """
@@ -45,8 +45,12 @@ def main() -> None:
 
     rc = load_receptors(parcellation=args.parcellation)
     parc = rc.parcellation
-    if parc.subcortex or not parc.name.startswith("Schaefer"):
-        raise SystemExit(f"{parc.key}: ingestion supports Schaefer parcellations only.")
+    if (parc.subcortex or not parc.name.startswith("Schaefer")) and args.labels is None:
+        raise SystemExit(
+            f"{parc.key}: only Schaefer label images can be fetched automatically. "
+            "Pass --labels with a label NIfTI whose ids are 1..n_regions in this "
+            "parcellation's own region order."
+        )
 
     entries = {e.drug: e for e in load_catalog(args.catalog)}
     if args.drug not in entries:

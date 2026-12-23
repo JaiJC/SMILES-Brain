@@ -37,6 +37,7 @@ with a **structure-to-affinity model**, unlocking two things nobody has shipped 
 | Binding affinity is the weight that does it | 0 of 6 drugs beat a receptor-shuffle null (lab affinity, so not a model problem) | **Not supported** |
 | Occupancy + learned shared receptor gains does | pre-registered; 0 of 6 beat the null; criterion not met (`docs/results/learned_gains_report.md`) | **Not supported** (rules out strong effects only, 6 drugs) |
 | A drug's own profile predicts its own map better than other drugs' profiles | exact permutation test, p-floor 2.5e-5; smallest p = 0.089 over 8 model/subset combinations | **Not supported** (well powered) |
+| The negative result is a cortex-only artefact | no: with subcortex (83 regions) Dukart's DAT finding returns (+0.82) but cross-drug specificity stays null, smallest p 0.138 (`docs/results/subcortex_report.md`) | **Not supported** |
 | Baseline CBF explains the drug maps or the ceiling | no: 0 of 8 drugs spin-significant, ceiling unchanged by partialling it out (`docs/results/covariate_baseline_cbf.md`) | **Not supported** |
 | Prior work used affinity as a map weight | no: Dukart 2018, Hansen 2022 and Luppi 2023 all fit receptor weights to the data (`docs/PRIOR_WORK.md`) | **Corrects an earlier claim in this repo** |
 | Predicted brain map matches real drug maps (zero-shot) | 1 of 8 drugs survives multiple-testing correction | **Not supported** |

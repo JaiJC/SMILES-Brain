@@ -29,6 +29,11 @@ slurm/logs/
 *.out
 *.err
 data/validation/
+data/validation_*/
+# Parcellated brain maps are derived from the non-commercial receptor atlas and from the
+# drug-map sources; only derived statistics are committed. See DATA_LICENSES.md.
+docs/results/*density*.csv
+docs/results/baseline_cbf*.csv
 
 # macOS
 .DS_Store
