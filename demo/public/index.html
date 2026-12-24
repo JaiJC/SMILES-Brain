@@ -1,0 +1,227 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>SMILES to Brain</title>
+<style>
+  :root{
+    --ink:#15181d; --soft:#5d6572; --line:#e2e5ea; --bg:#fbfbfa; --card:#fff;
+    --warn-bg:#fdf6e7; --warn-line:#e8d5a3; --warn-ink:#6b5418;
+    --pos:#b4452f; --neg:#2f5fa0; --accent:#1f2937;
+  }
+  *{box-sizing:border-box}
+  body{margin:0;background:var(--bg);color:var(--ink);
+       font:16px/1.55 ui-sans-serif,system-ui,-apple-system,"Segoe UI",Helvetica,Arial,sans-serif}
+  .wrap{max-width:1040px;margin:0 auto;padding:40px 22px 72px}
+  h1{font-size:30px;letter-spacing:-.02em;margin:0 0 6px}
+  h2{font-size:15px;text-transform:uppercase;letter-spacing:.07em;color:var(--soft);
+     margin:0 0 14px;font-weight:600}
+  .lede{color:var(--soft);margin:0 0 4px;max-width:70ch}
+  .repo{font-size:14px;margin:14px 0 26px}
+  .repo a{color:var(--accent)}
+  .note{background:var(--warn-bg);border:1px solid var(--warn-line);color:var(--warn-ink);
+        border-radius:10px;padding:14px 18px;font-size:14.5px;margin:0 0 28px}
+  .note b{color:#4d3c10}
+  .note ul{margin:8px 0 0;padding-left:20px}
+  .card{background:var(--card);border:1px solid var(--line);border-radius:12px;
+        padding:22px;margin-bottom:22px}
+  form{display:flex;gap:10px;flex-wrap:wrap}
+  input[type=text]{flex:1;min-width:260px;padding:12px 14px;font:15px ui-monospace,SFMono-Regular,Menlo,monospace;
+        border:1px solid var(--line);border-radius:9px;background:#fff;color:var(--ink)}
+  input[type=text]:focus{outline:2px solid #c9d4e6;border-color:#9fb4d4}
+  button{padding:12px 20px;font-size:15px;font-weight:550;border-radius:9px;border:1px solid var(--accent);
+        background:var(--accent);color:#fff;cursor:pointer}
+  button:disabled{opacity:.55;cursor:default}
+  .chips{margin-top:14px;display:flex;gap:8px;flex-wrap:wrap;align-items:center}
+  .chips span{font-size:13.5px;color:var(--soft);margin-right:2px}
+  .chip{padding:5px 12px;font-size:13.5px;border:1px solid var(--line);background:#fff;
+        border-radius:999px;color:var(--ink);cursor:pointer;font-weight:450}
+  .chip:hover{border-color:#aab3c0}
+  .badge{display:inline-block;padding:4px 11px;border-radius:999px;font-size:13px;font-weight:550}
+  .ok{background:#eaf3ec;color:#255c33} .bad{background:#fbecec;color:#8a2f2f}
+  .grid{display:grid;grid-template-columns:1fr 1fr;gap:22px}
+  @media(max-width:860px){.grid{grid-template-columns:1fr}}
+  .bar-row{display:grid;grid-template-columns:62px 1fr 54px;align-items:center;gap:10px;margin-bottom:5px}
+  .bar-row .k{font:13px ui-monospace,Menlo,monospace;color:var(--soft);text-align:right}
+  .bar-row .v{font:13px ui-monospace,Menlo,monospace;color:var(--ink)}
+  .track{background:#f0f2f5;border-radius:4px;height:16px;overflow:hidden}
+  .fill{height:100%;background:#44607f;border-radius:4px}
+  .subtle{color:var(--soft);font-size:13.5px}
+  svg{display:block;width:100%;height:auto}
+  .legend{display:flex;align-items:center;gap:10px;font-size:13px;color:var(--soft);margin-top:8px}
+  .ramp{height:10px;flex:1;border-radius:5px;
+        background:linear-gradient(90deg,#2f5fa0,#9fb4ce,#f2f1ee,#dfa893,#b4452f)}
+  table{border-collapse:collapse;width:100%;font-size:14px}
+  td,th{text-align:left;padding:5px 8px;border-bottom:1px solid var(--line)}
+  th{color:var(--soft);font-weight:600;font-size:13px}
+  footer{color:var(--soft);font-size:13px;line-height:1.7;border-top:1px solid var(--line);
+         padding-top:18px;margin-top:10px}
+  footer a{color:var(--soft)}
+  .err{color:#8a2f2f;font-size:14.5px;margin-top:12px}
+  .hidden{display:none}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <h1>SMILES to Brain</h1>
+  <p class="lede">Type a molecule. A model trained on 53,342 molecules predicts its binding
+     affinity across 19 neurotransmitter receptors, then projects that profile onto PET
+     receptor-density maps as an exploratory whole-brain picture. It runs on molecules that
+     have never been synthesised or tested.</p>
+  <p class="repo">Jai Choraria &middot; <a href="https://github.com/JaiJC/SMILES-Brain">code, data and full write-up on GitHub</a></p>
+
+  <div class="note">
+    <b>What is and is not validated.</b>
+    <ul>
+      <li>The receptor profile beats a molecule-blind baseline on held-out scaffolds
+          (within-molecule rho 0.52 against 0.15) but only matches a nearest-analogue lookup (0.49).</li>
+      <li>The brain map is <b>not validated</b>. Against 8 drugs with open blood-flow maps,
+          1 of 8 survived multiple-testing correction. Read it as a hypothesis, never as a result.</li>
+      <li>Receptor density says where a drug <i>can</i> act, not how much drug arrives, and
+          direction (agonist against antagonist) is never predicted: every receptor is treated
+          as if the molecule were an agonist.</li>
+      <li>Nothing here is clinical, preclinical or safety advice.</li>
+    </ul>
+  </div>
+
+  <div class="card">
+    <form id="f">
+      <input type="text" id="s" placeholder="SMILES, for example CN1CCC[C@H]1c1cccnc1" autocomplete="off" spellcheck="false">
+      <button id="go" type="submit">Predict</button>
+    </form>
+    <div class="chips" id="chips"><span>Try:</span></div>
+    <div class="err hidden" id="err"></div>
+  </div>
+
+  <div id="out" class="hidden">
+    <div class="card">
+      <h2>Applicability</h2>
+      <p id="dom" style="margin:0"></p>
+    </div>
+
+    <div class="grid">
+      <div class="card">
+        <h2>Predicted affinity (pChEMBL)</h2>
+        <div id="bars"></div>
+      </div>
+      <div class="card">
+        <h2>Predicted brain map (unvalidated)</h2>
+        <svg id="brain" viewBox="0 0 420 300" aria-label="Predicted region scores on brain projections"></svg>
+        <div class="legend"><span>lower</span><div class="ramp"></div><span>higher</span></div>
+        <p class="subtle" style="margin:10px 0 0">100 cortical parcels (Schaefer-100), shown at their
+           MNI centroids: side view on the left, view from above on the right.</p>
+      </div>
+    </div>
+
+    <div class="card">
+      <h2>Top regions</h2>
+      <table id="top"></table>
+    </div>
+  </div>
+
+  <footer>
+    Receptor densities: Hansen et al. 2022 PET atlas (<a href="https://github.com/netneurolab/hansen_receptors">netneurolab/hansen_receptors</a>),
+    CC BY-NC-SA 4.0, non-commercial. Affinity training labels: ChEMBL (CC BY-SA 3.0) and the PDSP K<sub>i</sub> database.
+    Parcel coordinates: Schaefer et al. 2018. Code MIT.
+  </footer>
+</div>
+
+<script>
+const EXAMPLES = {
+  Nicotine: "CN1CCC[C@H]1c1cccnc1",
+  Haloperidol: "OC1(CCN(CCCC(=O)c2ccc(F)cc2)CC1)c1ccc(Cl)cc1",
+  Escitalopram: "CN(C)CCC[C@@]1(OCc2cc(C#N)ccc12)c1ccc(F)cc1",
+  Midazolam: "Cc1ncc2CN=C(c3ccccc3F)c3cc(Cl)ccc3-n12",
+  Caffeine: "Cn1cnc2c1c(=O)n(C)c(=O)n2C",
+  Ketamine: "CNC1(c2ccccc2Cl)CCCCC1=O"
+};
+let REGIONS = [];
+const $ = id => document.getElementById(id);
+
+for (const [name, smi] of Object.entries(EXAMPLES)) {
+  const b = document.createElement("button");
+  b.type = "button"; b.className = "chip"; b.textContent = name;
+  b.onclick = () => { $("s").value = smi; run(); };
+  $("chips").appendChild(b);
+}
+
+function colour(t) {                       // t in [-1, 1]
+  const stops = [[47,95,160],[159,180,206],[242,241,238],[223,168,147],[180,69,47]];
+  const x = Math.max(0, Math.min(1, (t + 1) / 2)) * (stops.length - 1);
+  const i = Math.min(stops.length - 2, Math.floor(x)), f = x - i;
+  const c = stops[i].map((v, k) => Math.round(v + f * (stops[i + 1][k] - v)));
+  return `rgb(${c[0]},${c[1]},${c[2]})`;
+}
+
+function drawBrain(scores) {
+  const m = Math.max(...scores.map(Math.abs)) || 1;
+  const views = [
+    { ox: 8,   oy: 20, ax: "y", ay: "z", flip: false, label: "side" },
+    { ox: 216, oy: 20, ax: "x", ay: "y", flip: false, label: "from above" }
+  ];
+  const xs = REGIONS.map(r => r.x), ys = REGIONS.map(r => r.y), zs = REGIONS.map(r => r.z);
+  const rng = { x: [Math.min(...xs), Math.max(...xs)], y: [Math.min(...ys), Math.max(...ys)], z: [Math.min(...zs), Math.max(...zs)] };
+  let out = "";
+  for (const v of views) {
+    const [a0, a1] = rng[v.ax], [b0, b1] = rng[v.ay], W = 196, H = 250;
+    out += `<text x="${v.ox + W / 2}" y="14" text-anchor="middle" font-size="12" fill="#5d6572">${v.label}</text>`;
+    REGIONS.forEach(r => {
+      const px = v.ox + 14 + ((r[v.ax] - a0) / (a1 - a0 || 1)) * (W - 28);
+      const py = v.oy + H - 14 - ((r[v.ay] - b0) / (b1 - b0 || 1)) * (H - 28);
+      const s = scores[r.i] / m;
+      out += `<circle cx="${px.toFixed(1)}" cy="${py.toFixed(1)}" r="${(4.5 + 4 * Math.abs(s)).toFixed(1)}"
+               fill="${colour(s)}" fill-opacity="0.88" stroke="#fff" stroke-width="0.8">
+               <title>${r.name}: ${scores[r.i].toFixed(2)}</title></circle>`;
+    });
+  }
+  $("brain").innerHTML = out;
+}
+
+function render(d) {
+  const vals = d.receptors.map(r => r.pchembl);
+  const lo = Math.min(...vals), hi = Math.max(...vals);
+  $("bars").innerHTML = d.receptors.map(r => {
+    const w = ((r.pchembl - lo) / ((hi - lo) || 1)) * 100;
+    return `<div class="bar-row"><div class="k">${r.key}</div>
+      <div class="track"><div class="fill" style="width:${w.toFixed(1)}%"></div></div>
+      <div class="v">${r.pchembl.toFixed(2)}</div></div>`;
+  }).join("");
+
+  $("dom").innerHTML = d.out_of_domain
+    ? `<span class="badge bad">Out of domain</span> &nbsp; Nearest training molecule has Tanimoto
+       ${d.max_training_tanimoto.toFixed(2)}, below the 0.30 cut-off. The prediction is unreliable for this molecule.`
+    : `<span class="badge ok">In domain</span> &nbsp; Nearest of ${d.n_train.toLocaleString()} training
+       molecules has Tanimoto ${d.max_training_tanimoto.toFixed(2)}.`;
+
+  drawBrain(d.regions);
+  const order = d.regions.map((v, i) => [v, i]).sort((a, b) => b[0] - a[0]).slice(0, 8);
+  $("top").innerHTML = "<tr><th>Parcel</th><th>Network</th><th>Score</th></tr>" + order.map(([v, i]) => {
+    const r = REGIONS[i] || { name: "region " + i, net: "" };
+    return `<tr><td>${r.name}</td><td>${r.net}</td><td>${v.toFixed(2)}</td></tr>`;
+  }).join("");
+  $("out").classList.remove("hidden");
+}
+
+async function run() {
+  const smi = $("s").value.trim();
+  if (!smi) return;
+  $("go").disabled = true; $("err").classList.add("hidden");
+  try {
+    const r = await fetch("/api/predict?smiles=" + encodeURIComponent(smi));
+    const d = await r.json();
+    if (d.error) { $("err").textContent = d.error; $("err").classList.remove("hidden"); }
+    else render(d);
+  } catch (e) {
+    $("err").textContent = "Request failed: " + e.message; $("err").classList.remove("hidden");
+  }
+  $("go").disabled = false;
+}
+
+$("f").onsubmit = e => { e.preventDefault(); run(); };
+fetch("/regions.json").then(r => r.json()).then(j => {
+  REGIONS = j; $("s").value = EXAMPLES.Nicotine; run();
+});
+</script>
+</body>
+</html>

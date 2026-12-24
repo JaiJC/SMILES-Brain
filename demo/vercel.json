@@ -1,0 +1,5 @@
+{
+  "functions": {
+    "api/predict.py": { "memory": 1024, "maxDuration": 30, "includeFiles": "api/**" }
+  }
+}
